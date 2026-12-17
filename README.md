@@ -1,6 +1,7 @@
 # atlas-shop — ShoppingMall × MovieBox 통합 구현
 
-[![CI](https://github.com/e49r38in-lab/atlas-shop/actions/workflows/ci.yml/badge.svg)](https://github.com/e49r38in-lab/atlas-shop/actions/workflows/ci.yml)
+> CI: GitHub Actions 워크플로(`.github/workflows/ci.yml`, 3개 잡: MySQL 8.4 테스트·부팅 스모크·이미지 빌드)는 파일까지
+> 작성해 두었고, 이 저장소에는 **아직 추가 전**입니다(실행 이력 0회, 아래 7-2 상태 표). 그전까지의 테스트 실행 근거는 `docs/` 의 로그 파일입니다.
 
 **운영 문서**: [배포 절차서](docs/DEPLOYMENT.md) · [RUNBOOK(장애 대응·롤백·백업)](docs/RUNBOOK.md) · [모니터링 설정](docs/MONITORING.md) · [검증 로그](docs/ops-verification-2026-12-17.log)
 
@@ -210,7 +211,7 @@ atlas-shop/
 ├── Dockerfile                  # 멀티스테이지 · non-root · healthcheck
 ├── .dockerignore
 ├── render.yaml                 # Render Blueprint(대안 경로)
-├── .github/workflows/ci.yml    # MySQL 8.4 테스트 + 부팅 스모크 + 이미지 빌드
+├── .github/workflows/ci.yml    # MySQL 8.4 테스트 + 부팅 스모크 + 이미지 빌드 (저장소에는 추가 전)
 ├── docs/
 │   ├── RUNBOOK.md              # 장애 대응·롤백·백업/복구·로그·알림
 │   ├── DEPLOYMENT.md           # Railway/Render 배포 절차 + 무료 티어 한계
@@ -243,7 +244,7 @@ atlas-shop/
     │   ├── static/css/app.css · static/js/behavior-tracker.js (행동추적 스니펫)
     │   └── templates/ (products, product/detail, review/{list,detail,form}, cart, checkout,
     │                   order/complete, orders, login, signup, error, fragments/header)
-    └── test/java/com/atlas/shop/  통합 테스트 7개 클래스(30 테스트) + IntegrationTestSupport
+    └── test/java/com/atlas/shop/  통합 테스트 8개 클래스(34 테스트) + IntegrationTestSupport
 ```
 
 ## 7. 배포·운영 (Docker · CI · 모니터링)
@@ -279,7 +280,7 @@ atlas-shop/
 | 실 MySQL 8.4.0 으로 테스트 34개 | ✅ 검증 (2026-12-17, `docs/ops-verification-2026-12-17.log`) |
 | 빈 DB → Flyway → prod 기동 → HTTP 200/404 JSON | ✅ 검증 (로컬, MySQL 8.4.0) |
 | `docker build` · 컨테이너 실행 | ⚠️ 미검증 — 작업 환경에 docker 바이너리 없음. CI `docker-build` 잡에서 검증 |
-| GitHub Actions 실행 | ⚠️ 저장소 생성 후 실행 (워크플로 파일 완비) |
+| GitHub Actions 실행 | ⚠️ 실행 전(0회) — 워크플로 파일은 작성되어 있으나 저장소에는 아직 커밋하지 않았습니다 |
 | 클라우드 실제 배포 URL | ⚠️ 계정 생성(사용자) 이후 — 절차는 `docs/DEPLOYMENT.md` |
 | 업타임 모니터 | ⚠️ 배포 후 등록 — 절차는 `docs/MONITORING.md` |
 
