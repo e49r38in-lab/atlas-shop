@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>atlas-shop · 상품 목록</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container">
+  <h1>atlas-shop 상품</h1>
+  <p class="muted">Drive의 <strong>ShoppingMall</strong>(상품 엔티티·CRUD) 위에 <strong>MovieBox</strong>의 공지사항 템플릿(리뷰)과 매점 주문·결제 흐름을 합친 포트폴리오 데모입니다. 실제 결제가 아닌 목(Mock) PG로 동작합니다.</p>
+
+  <div class="alert alert-info" th:if="${loginMemberName == null}">
+    리뷰 작성과 장바구니·주문은 로그인 후 이용할 수 있습니다. 데모 계정: <strong>buyer@atlas.shop / password123</strong> (상품 1 결제완료), 관리자: <strong>admin@atlas.shop / admin1234</strong>
+  </div>
+
+  <div class="grid" th:if="${!#lists.isEmpty(products)}">
+    <article class="card product-card" th:each="p : ${products}">
+      <div class="product-thumb">🛍️</div>
+      <p class="muted small" th:text="${p.category()}" style="margin:0">카테고리</p>
+      <h3 th:text="${p.name()}" style="margin:4px 0">상품명</h3>
+      <p class="price" th:text="${@fmt.won(p.price())}" style="margin:0 0 6px">0원</p>
+      <p class="muted small" th:text="'재고 ' + ${p.stock()} + '개'" style="margin:0 0 12px">재고</p>
+      <a class="btn btn-primary" th:href="@{/products/{id}(id=${p.productId()})}">상세 · 리뷰 보기</a>
+    </article>
+  </div>
+  <div class="empty" th:if="${#lists.isEmpty(products)}">등록된 상품이 없습니다.</div>
+</main>
+</body>
+</html>

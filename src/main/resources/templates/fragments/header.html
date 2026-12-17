@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="topbar" th:fragment="nav">
+  <div class="topbar-inner">
+    <a class="brand" th:href="@{/products}">🛍️ atlas-shop</a>
+    <nav class="nav">
+      <a th:href="@{/products}">상품</a>
+      <a th:if="${loginMemberName != null}" th:href="@{/cart}">장바구니</a>
+      <a th:if="${loginMemberName != null}" th:href="@{/orders}">주문내역</a>
+      <span class="who" th:if="${loginMemberName != null}"
+            th:text="${loginMemberName + (isAdmin ? ' · 관리자' : '')}">회원</span>
+      <form th:if="${loginMemberName != null}" th:action="@{/logout}" method="post" class="inline-form">
+        <button class="btn-link" type="submit">로그아웃</button>
+      </form>
+      <a th:if="${loginMemberName == null}" th:href="@{/login}">로그인</a>
+      <a th:if="${loginMemberName == null}" th:href="@{/signup}">회원가입</a>
+    </nav>
+  </div>
+</header>
+</body>
+</html>

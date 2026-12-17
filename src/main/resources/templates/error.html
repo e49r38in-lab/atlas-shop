@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오류 · atlas-shop</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container" style="max-width:640px">
+  <div class="card">
+    <h1 th:text="'오류 ' + ${status}">오류</h1>
+    <p><span class="badge badge-gray" th:text="${code}">ERROR_CODE</span></p>
+    <p th:text="${message}">오류 메시지</p>
+    <p th:if="${requestId != null and requestId != '-'}"
+       style="font-size:12px;color:#6b7280;margin-top:8px"
+       th:text="'문의하실 때 이 요청 ID를 알려주세요: ' + ${requestId}">요청 ID</p>
+    <div class="btn-row" style="margin-top:16px">
+      <a class="btn btn-primary" th:href="@{/products}">상품 목록으로</a>
+      <a class="btn" th:href="@{/cart}">장바구니로</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

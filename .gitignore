@@ -1,0 +1,30 @@
+# Gradle / build
+.gradle/
+build/
+out/
+bin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Secrets / local env
+.env
+.env.*
+*.pem
+*.key
+application-local.properties
+
+# Runtime files
+uploads/
+logs/
+*.log
+!docs/*.log
+
+# OS
+.DS_Store
+Thumbs.db

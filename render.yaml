@@ -1,0 +1,36 @@
+# Render Blueprint (선택 경로)
+#
+# 주의: Render 무료 플랜에는 MySQL 이 없다(무료 DB 는 Postgres 뿐이고 생성 30일 후 만료).
+#       이 앱은 MySQL 8 전용이므로, Render 로 올리려면 외부 MySQL 이 반드시 필요하다.
+#       무료로 앱+DB 를 함께 올리려면 docs/DEPLOYMENT.md 의 Railway 경로를 쓴다.
+#
+# 사용법: Render 대시보드 → New → Blueprint → 이 저장소 선택.
+#         아래 sync:false 값들(DB_URL/DB_USERNAME/DB_PASSWORD)은 대시보드에서 직접 입력한다.
+services:
+  - type: web
+    name: atlas-shop
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health/readiness
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # 예: jdbc:mysql://<host>:<port>/<db>?useSSL=true&requireSSL=true&serverTimezone=Asia/Seoul&characterEncoding=utf8
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # 무료 인스턴스는 커넥션이 적다. 외부 DB 의 max_connections 를 넘지 않게 작게 유지한다.
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: ATLAS_SEED_ENABLED
+        value: "true"
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Seoul"

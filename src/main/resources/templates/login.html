@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로그인 · atlas-shop</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container" style="max-width:480px">
+  <div class="card">
+    <h1>로그인</h1>
+    <div class="alert alert-ok" th:if="${notice != null}" th:text="${notice}">안내</div>
+    <div class="alert alert-error" th:if="${error != null}" th:text="${error}">오류</div>
+    <form th:action="@{/login}" method="post">
+      <label for="email">이메일</label>
+      <input id="email" type="email" name="email" th:value="${email}" required>
+      <label for="password">비밀번호</label>
+      <input id="password" type="password" name="password" required>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-primary" type="submit">로그인</button>
+        <a class="btn" th:href="@{/signup}">회원가입</a>
+      </div>
+    </form>
+    <div class="alert alert-info" style="margin-top:16px">
+      데모 계정<br>
+      구매자: <strong>buyer@atlas.shop</strong> / password123<br>
+      관리자: <strong>admin@atlas.shop</strong> / admin1234
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# 빌드 산출물 / 로컬 캐시
+.gradle/
+build/
+out/
+bin/
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# git / CI
+.git/
+.github/
+.gitignore
+
+# 문서·로그는 이미지에 넣지 않는다
+*.md
+docs/
+logs/
+*.log
+
+# 시크릿·로컬 설정
+.env
+.env.*
+*.pem
+*.key
+application-local.properties
+
+# OS
+.DS_Store
+Thumbs.db

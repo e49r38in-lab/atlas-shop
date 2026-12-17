@@ -1,0 +1,111 @@
+# 운영(배포) 프로필: SPRING_PROFILES_ACTIVE=prod
+# - 접속 정보·시크릿은 전부 환경변수로만 받는다(파일에 값이 남지 않게).
+# - DB_URL 을 직접 주거나, DB_HOST/DB_PORT/DB_NAME 조각으로 줘도 된다(Railway MySQL 템플릿 변수 대응).
+# - 스키마는 Flyway 가 db/migration/V1__init.sql 부터 순서대로 적용하고,
+#   Hibernate 는 validate 로 "엔티티와 실제 테이블이 어긋나면 앱이 뜨지 않게" 막는다.
+
+spring:
+  datasource:
+    url: "${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:atlas_shop}?useSSL=${DB_SSL:false}&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=utf8}"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      connection-timeout: 5000
+      validation-timeout: 3000
+      # 유휴 커넥션을 오래 붙잡지 않는다(무료 DB의 유휴 연결 회수 정책 대응)
+      max-lifetime: 1800000
+      idle-timeout: 600000
+
+  # 스키마 마이그레이션(Flyway) — 스키마를 바꿀 때는 기존 파일을 고치지 말고 V2__*.sql 을 추가한다.
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+  jpa:
+    hibernate:
+      ddl-auto: ${DB_DDL_AUTO:validate}
+    database-platform: org.hibernate.dialect.MySQLDialect
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Seoul
+
+  h2:
+    console:
+      enabled: false
+  thymeleaf:
+    cache: true
+
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  # Render/Railway 는 PORT 환경변수로 포트를 지정한다
+  port: ${PORT:8080}
+  # 프록시 뒤에서 X-Forwarded-* 를 신뢰해 원래 https/호스트를 인식
+  forward-headers-strategy: framework
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,application/javascript,application/json
+  servlet:
+    session:
+      timeout: 60m
+      cookie:
+        http-only: true
+        same-site: lax
+        # https 배포 기준. 로컬 http 검증 시 SESSION_COOKIE_SECURE=false
+        secure: ${SESSION_COOKIE_SECURE:true}
+
+# --- Actuator / 헬스체크 ---
+# liveness : 프로세스가 살아 있는가
+# readiness : 트래픽을 받을 준비가 됐는가(DB 포함)
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      show-components: never
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  info:
+    env:
+      enabled: true
+      # info.app.* 값을 /actuator/info 로 노출(배포 버전 확인용)
+    build:
+      enabled: true
+
+info:
+  app:
+    name: atlas-shop
+    description: ShoppingMall x MovieBox portfolio demo
+
+
+# --- 로그 ---
+# 컨테이너 stdout 으로 JSON 한 줄(ECS 형식). requestId(MDC)가 필드로 그대로 남는다.
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    root: INFO
+    com.atlas.shop: INFO
+
+# 데모 시드 데이터(비어 있는 DB에서만 1회). 운영에서 끄려면 ATLAS_SEED_ENABLED=false
+atlas:
+  seed:
+    enabled: ${ATLAS_SEED_ENABLED:true}
+  upload-dir: ${ATLAS_UPLOAD_DIR:./uploads}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>결제 · atlas-shop</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container" style="max-width:720px">
+  <h1>💳 결제</h1>
+  <p class="muted small">
+    MovieBox <code>/store/Payment.do → /store/Order.do → OrderComplete.jsp</code> 흐름을 옮긴 화면입니다.
+    <strong>데모 · 실제 결제 아님</strong>(목 PG). 표시 금액은 서버가 상품 테이블 가격으로 계산했고,
+    결제 승인 시 서버가 주문 금액과 한 번 더 대조합니다.
+  </p>
+
+  <div class="card">
+    <h2 style="margin-top:0">주문 상품</h2>
+    <table>
+      <thead>
+      <tr><th>상품</th><th>단가</th><th>수량</th><th>합계</th></tr>
+      </thead>
+      <tbody>
+      <tr th:each="item : ${cart.items()}">
+        <td th:text="${item.productName()}">상품명</td>
+        <td th:text="${@fmt.won(item.unitPrice())}">0원</td>
+        <td th:text="${item.quantity()}">1</td>
+        <td th:text="${@fmt.won(item.lineAmount())}">0원</td>
+      </tr>
+      </tbody>
+    </table>
+    <p class="price" style="margin-top:14px" th:text="'결제 금액: ' + ${@fmt.won(cart.totalAmount())}">0원</p>
+
+    <form th:action="@{/checkout}" method="post">
+      <!-- idempotencyKey: 같은 결제 버튼을 두 번 눌러도 주문이 하나만 생기게 하는 키 -->
+      <input type="hidden" name="idempotencyKey" th:value="${checkoutKey}">
+      <!-- paymentKey/amount는 화면에 미리 렌더링되지만, 서버가 주문.total_amount와 대조해 검증한다 -->
+      <input type="hidden" name="paymentKey" th:value="${paymentKey}">
+      <input type="hidden" name="amount" th:value="${cart.totalAmount()}">
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-primary" type="submit">결제하고 주문 완료</button>
+        <a class="btn" th:href="@{/cart}">장바구니로</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="alert alert-warn" th:if="${false}"></div>
+  <div class="alert alert-info">
+    서버 금액 검증 흐름: <code>POST /api/orders</code>(서버 가격 스냅샷) → <code>POST /api/payments/confirm</code>
+    (요청 amount ≠ 주문 total_amount면 <strong>400 PAYMENT_AMOUNT_MISMATCH</strong>로 거절, 주문은 PAYMENT_FAILED로 이력 기록)
+  </div>
+</main>
+</body>
+</html>

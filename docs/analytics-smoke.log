@@ -1,0 +1,66 @@
+# atlas-shop Behavior Analytics 라이브 스모크 테스트 로그
+# 2026-12-16 20:58:32 KST / java -jar build/libs/atlas-shop-0.0.1-SNAPSHOT.jar --server.port=18082
+
+server ready=1 (waited 8s)
+
+## 1) GET /products/1 (상품 상세 HTML - 추적 훅 확인, 비로그인)
+HTTP 200
+/js/behavior-tracker.js
+data-analytics-endpoint="/api/analytics/events"
+data-product-id="1"
+data-track-click="view_all_reviews"
+data-track-section="product_reviews"
+data-track-section="product_summary"
+
+## 1b) 로그인 회원 GET /products/1 -> purchase_actions 섹션 + add_to_cart 퍼널 훅
+login HTTP 200
+HTTP 200
+data-track-click="add_to_cart"
+data-track-click="view_all_reviews"
+data-track-click="write_review"
+data-track-funnel="add_to_cart"
+data-track-section="product_reviews"
+data-track-section="product_summary"
+data-track-section="purchase_actions"
+
+## 2) GET /js/behavior-tracker.js
+HTTP 200, bytes=9446, content_type=text/javascript
+IntersectionObserver/sendBeacon 언급 라인 수: 6
+
+## 3) POST /api/analytics/events (단건 JSON, 비로그인)
+{"accepted":1}
+HTTP 200
+
+## 4) POST /api/analytics/events (sendBeacon text/plain 배치)
+{"accepted":3}
+HTTP 200
+
+## 5) 로그인(buyer@atlas.shop) 세션으로 배치 전송 -> 로그인 회원(member_id=2)으로 적재
+{"accepted":2}
+HTTP 200
+
+## 6) 검증 실패: 허용되지 않은 eventType
+{"code":"INVALID_EVENT_TYPE","message":"events[0] eventType이 올바르지 않습니다. 허용값: section_impression, section_dwell_time, click_event, funnel_step (받은 값: page_scroll)"}
+HTTP 400
+
+## 7) 검증 실패: section_dwell_time 에 dwellMs 누락
+{"code":"DWELL_MS_REQUIRED","message":"events[0] section_dwell_time 이벤트에는 dwellMs가 필요합니다."}
+HTTP 400
+
+## 8) GET /api/analytics/summary?productId=1
+{"productId":1,"totalEvents":6,"totalImpressions":2,"totalClicks":1,"sections":[{"sectionName":"product_summary","impressions":1,"clicks":1,"dwellSamples":1,"avgDwellMs":1800.0},{"sectionName":"product_reviews","impressions":1,"clicks":0,"dwellSamples":1,"avgDwellMs":1202.0},{"sectionName":"purchase_actions","impressions":0,"clicks":0,"dwellSamples":0,"avgDwellMs":0.0}]}
+HTTP 200
+
+## 9) GET /api/analytics/summary (전체 상품)
+{"productId":null,"totalEvents":6,"totalImpressions":2,"totalClicks":1,"sections":[{"sectionName":"product_summary","impressions":1,"clicks":1,"dwellSamples":1,"avgDwellMs":1800.0},{"sectionName":"product_reviews","impressions":1,"clicks":0,"dwellSamples":1,"avgDwellMs":1202.0},{"sectionName":"purchase_actions","impressions":0,"clicks":0,"dwellSamples":0,"avgDwellMs":0.0}]}
+HTTP 200
+
+## 10) GET /api/analytics/summary?productId=999 (이벤트 없는 상품)
+{"productId":999,"totalEvents":0,"totalImpressions":0,"totalClicks":0,"sections":[]}
+HTTP 200
+
+## app log tail
+2026-12-16T20:58:39.420+09:00  INFO 4 --- [atlas-shop] [           main] com.atlas.shop.AtlasShopApplication      : Started AtlasShopApplication in 6.112 seconds (process running for 7.098)
+2026-12-16T20:58:39.731+09:00  INFO 4 --- [atlas-shop] [           main] com.atlas.shop.config.DataSeeder         : [seed] members created: admin@atlas.shop / buyer@atlas.shop
+2026-12-16T20:58:39.740+09:00  INFO 4 --- [atlas-shop] [           main] com.atlas.shop.config.DataSeeder         : [seed] products created: 4 items
+2026-12-16T20:58:39.932+09:00  INFO 4 --- [atlas-shop] [           main] com.atlas.shop.config.DataSeeder         : [seed] buyer@atlas.shop paid order created for product '무선 이어폰'

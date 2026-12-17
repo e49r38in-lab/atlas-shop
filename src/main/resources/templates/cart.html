@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>장바구니 · atlas-shop</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container">
+  <h1>🛒 장바구니</h1>
+  <p class="muted small">MovieBox <code>/store/Cart.do</code>를 옮긴 화면입니다. 장바구니는 회원별 DB(cart_items)에 저장됩니다.</p>
+
+  <div th:if="${#lists.isEmpty(cart.items())}" class="empty">
+    <p>장바구니가 비어 있습니다.</p>
+    <a class="btn btn-primary" th:href="@{/products}">상품 보러 가기</a>
+  </div>
+
+  <div th:if="${!#lists.isEmpty(cart.items())}">
+    <div class="card">
+      <table>
+        <thead>
+        <tr><th>상품</th><th>단가</th><th>수량</th><th>합계</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${cart.items()}">
+          <td>
+            <a th:href="@{/products/{id}(id=${item.productId()})}" th:text="${item.productName()}">상품명</a>
+            <span class="muted small" th:text="'(재고 ' + ${item.stock()} + '개)'">재고</span>
+          </td>
+          <td th:text="${@fmt.won(item.unitPrice())}">0원</td>
+          <td>
+            <form th:action="@{/cart/items/{id}/update(id=${item.cartItemId()})}" method="post" class="btn-row">
+              <input type="number" name="quantity" th:value="${item.quantity()}" min="1" th:max="${item.stock()}" style="width:76px" aria-label="수량">
+              <button class="btn btn-sm" type="submit">변경</button>
+            </form>
+          </td>
+          <td th:text="${@fmt.won(item.lineAmount())}">0원</td>
+          <td>
+            <form th:action="@{/cart/items/{id}/delete(id=${item.cartItemId()})}" method="post" class="inline-form">
+              <button class="btn btn-sm btn-danger" type="submit">삭제</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+      <div class="meta-row" style="margin-top:16px">
+        <strong th:text="'총 ' + ${cart.itemCount()} + '개 · 합계 ' + ${@fmt.won(cart.totalAmount())}">합계</strong>
+        <div class="btn-row">
+          <a class="btn" th:href="@{/products}">계속 쇼핑</a>
+          <a class="btn btn-primary" th:href="@{/checkout}">결제하기 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

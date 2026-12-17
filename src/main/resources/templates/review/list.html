@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${product.name()} + ' 리뷰 · atlas-shop'">상품 리뷰</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container">
+  <p class="small muted">
+    <a th:href="@{/products}">상품 목록</a> /
+    <a th:href="@{/products/{id}(id=${product.productId()})}" th:text="${product.name()}">상품</a> / 리뷰
+  </p>
+
+  <div class="meta-row">
+    <div>
+      <h1 style="margin:0 0 4px" th:text="${product.name()} + ' 리뷰'">상품 리뷰</h1>
+      <p class="muted small" style="margin:0">
+        평균 <strong th:text="${@fmt.score(averageRating)}">0.0</strong>점 ·
+        공개 리뷰 <strong th:text="${visibleReviewCount}">0</strong>건 ·
+        검색 결과 <strong th:text="${totalCount}">0</strong>건
+      </p>
+    </div>
+    <div class="btn-row">
+      <a class="btn" th:href="@{/products/{id}(id=${product.productId()})}">상품으로</a>
+      <a class="btn btn-primary" th:if="${canWrite}" th:href="@{/products/{id}/reviews/new(id=${product.productId()})}">리뷰 작성</a>
+    </div>
+  </div>
+
+  <div class="alert alert-info" th:if="${loginMemberName == null}" style="margin-top:14px">
+    리뷰는 해당 상품을 <strong>결제완료</strong>한 회원만 1건 작성할 수 있습니다. <a th:href="@{/login}">로그인</a>
+  </div>
+  <div class="alert alert-info" th:if="${loginMemberName != null and !canWrite}" style="margin-top:14px">
+    이 상품은 이미 리뷰를 작성했거나 결제완료한 주문이 없어 새 리뷰를 작성할 수 없습니다(작성한 리뷰는 상세 화면에서 수정).
+  </div>
+
+  <!-- 공지 고정글(pinnedList)에 대응하는 베스트 리뷰 영역 -->
+  <section th:if="${!#lists.isEmpty(pinnedList)}" style="margin-top:20px">
+    <h2>📌 베스트 리뷰 <span class="badge badge-warn">관리자 선택 · 고정</span></h2>
+    <div class="review-card best-box" th:each="r : ${pinnedList}">
+      <div class="review-head">
+        <span>
+          <strong th:text="${r.writerName()}">작성자</strong>
+          <span class="badge badge-green" th:if="${r.buyerVerified()}">구매확정</span>
+          <span class="badge badge-warn">BEST</span>
+        </span>
+        <span class="stars" th:text="${#strings.repeat('★', r.rating()) + #strings.repeat('☆', 5 - r.rating())}">★★★★★</span>
+      </div>
+      <p class="review-content" th:text="${r.content()}">리뷰 내용</p>
+      <div class="meta-row small muted">
+        <span th:text="${@fmt.dt(r.createdAt())} + ' · 조회 ' + ${r.viewCount()} + ' · 도움돼요 ' + ${r.likeCount()}">2026-01-01</span>
+        <a th:href="@{/reviews/{id}(id=${r.reviewId()})}">상세 보기 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 공지 일반 목록(noticeList)에 대응하는 영역 + 검색/정렬 -->
+  <section class="section-gap">
+    <h2>전체 리뷰</h2>
+    <form th:action="@{/products/{id}/reviews(id=${product.productId()})}" method="get" class="search-row" style="margin-bottom:14px">
+      <input type="text" name="keyword" th:value="${keyword}" placeholder="내용 또는 작성자 검색">
+      <select name="sort" aria-label="정렬">
+        <option value="recent" th:selected="${sort == 'recent'}">최신순</option>
+        <option value="rating" th:selected="${sort == 'rating'}">별점 높은순</option>
+        <option value="likes" th:selected="${sort == 'likes'}">도움돼요순</option>
+      </select>
+      <button class="btn btn-primary" type="submit">검색</button>
+      <a class="btn" th:href="@{/products/{id}/reviews(id=${product.productId()})}">초기화</a>
+    </form>
+
+    <div th:if="${#lists.isEmpty(reviewList)}" class="empty">
+      <p th:text="${keyword != null and keyword != ''} ? '검색 결과가 없습니다.' : '아직 일반 리뷰가 없습니다.'">리뷰가 없습니다.</p>
+      <p class="small muted" th:if="${keyword == null and #lists.isEmpty(pinnedList)}">첫 리뷰를 남겨 보세요. (결제완료한 구매자만 작성 가능)</p>
+    </div>
+
+    <div class="review-card" th:each="r : ${reviewList}">
+      <div class="review-head">
+        <span>
+          <strong th:text="${r.writerName()}">작성자</strong>
+          <span class="badge badge-green" th:if="${r.buyerVerified()}">구매확정</span>
+        </span>
+        <span class="stars" th:text="${#strings.repeat('★', r.rating()) + #strings.repeat('☆', 5 - r.rating())}">★★★★★</span>
+      </div>
+      <p class="review-content" th:text="${r.content()}">리뷰 내용</p>
+      <div class="meta-row small muted">
+        <span th:text="${@fmt.dt(r.createdAt())} + ' · 조회 ' + ${r.viewCount()} + ' · 도움돼요 ' + ${r.likeCount()}">2026-01-01</span>
+        <a th:href="@{/reviews/{id}(id=${r.reviewId()})}">상세 보기 →</a>
+      </div>
+    </div>
+
+    <div class="pagination" th:if="${totalPages > 1}">
+      <a th:if="${page > 1}" th:href="@{/products/{id}/reviews(id=${product.productId()}, page=${page - 1}, keyword=${keyword}, sort=${sort})}">← 이전</a>
+      <span th:each="i : ${#numbers.sequence(1, totalPages)}"
+            th:class="${i == page} ? 'current' : ''">
+        <a th:if="${i != page}" th:href="@{/products/{id}/reviews(id=${product.productId()}, page=${i}, keyword=${keyword}, sort=${sort})}" th:text="${i}">1</a>
+        <span th:if="${i == page}" th:text="${i}">1</span>
+      </span>
+      <a th:if="${page < totalPages}" th:href="@{/products/{id}/reviews(id=${product.productId()}, page=${page + 1}, keyword=${keyword}, sort=${sort})}">다음 →</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

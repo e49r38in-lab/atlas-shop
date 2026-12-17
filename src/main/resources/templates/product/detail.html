@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${product.name()} + ' · atlas-shop'">상품 상세</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body th:attr="data-product-id=${product.productId()}" data-analytics-endpoint="/api/analytics/events">
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container">
+  <p class="small muted"><a th:href="@{/products}">← 상품 목록</a></p>
+
+  <div class="card" data-track-section="product_summary">
+    <div class="product-thumb" style="height:140px;font-size:46px">🛍️</div>
+    <p class="muted small" th:text="${product.category()}" style="margin:0">카테고리</p>
+    <h1 th:text="${product.name()}" style="margin:4px 0">상품명</h1>
+    <p th:text="${product.description()}" class="muted">상품 설명</p>
+    <p class="price" th:text="${@fmt.won(product.price())}">0원</p>
+    <p class="small muted" th:text="'재고 ' + ${product.stock()} + '개'">재고</p>
+
+    <form th:if="${loginMemberName != null}" th:action="@{/cart/add}" method="post" class="btn-row" style="margin-top:14px"
+          data-track-section="purchase_actions" data-track-funnel="add_to_cart">
+      <input type="hidden" name="productId" th:value="${product.productId()}">
+      <input type="number" name="quantity" value="1" min="1" th:max="${product.stock()}" style="width:90px" aria-label="수량">
+      <button class="btn btn-primary" type="submit" data-track-click="add_to_cart">장바구니 담기</button>
+    </form>
+    <p th:if="${loginMemberName == null}" class="muted small" style="margin-top:12px">
+      <a th:href="@{/login}">로그인</a> 후 장바구니에 담을 수 있습니다.
+    </p>
+  </div>
+
+  <div class="card" data-track-section="product_reviews">
+    <div class="meta-row">
+      <div>
+        <h2 style="margin:0 0 4px">상품 리뷰</h2>
+        <p class="muted small" style="margin:0">
+          평균 <strong th:text="${@fmt.score(averageRating)}">0.0</strong>점 ·
+          공개 리뷰 <strong th:text="${visibleReviewCount}">0</strong>건
+          <span class="muted">(신고·숨김 리뷰 제외)</span>
+        </p>
+      </div>
+      <div class="btn-row">
+        <a class="btn" th:href="@{/products/{id}/reviews(id=${product.productId()})}" data-track-click="view_all_reviews">리뷰 전체 보기</a>
+        <a class="btn btn-primary" th:if="${canWrite}" th:href="@{/products/{id}/reviews/new(id=${product.productId()})}" data-track-click="write_review">리뷰 작성</a>
+      </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(recentReviews)}" class="empty" style="margin-top:14px">아직 공개된 리뷰가 없습니다.</div>
+    <div th:each="r : ${recentReviews}" class="review-card" style="margin-top:12px">
+      <div class="review-head">
+        <strong th:text="${r.writerName()}">작성자</strong>
+        <span>
+          <span class="stars" th:text="${#strings.repeat('★', r.rating()) + #strings.repeat('☆', 5 - r.rating())}">★★★★★</span>
+          <span class="badge badge-green" th:if="${r.buyerVerified()}">구매확정</span>
+          <span class="badge" th:if="${r.isBest()}">베스트</span>
+        </span>
+      </div>
+      <p class="review-content" th:text="${#strings.abbreviate(r.content(), 160)}">리뷰 내용</p>
+      <a class="small" th:href="@{/reviews/{id}(id=${r.reviewId()})}" data-track-click="review_detail">자세히 보기</a>
+    </div>
+  </div>
+</main>
+
+<!-- 섹션 노출/체류/클릭/퍼널 추적: IntersectionObserver + sendBeacon (비동기, 화면 동작 비차단) -->
+<script th:src="@{/js/behavior-tracker.js}" defer></script>
+</body>
+</html>

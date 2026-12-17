@@ -1,0 +1,57 @@
+================================================================================
+ atlas-shop 테스트 재검증 로그 (2026-12-17 저녁)
+ 목적: README·이력서·블로그에 적힌 "테스트 34개 통과"를 같은 코드로 다시 실행해 확인
+ 실행 환경: Linux x86_64 / openjdk 21.0.13.1 (Temurin) / Gradle 8.14.3
+           docker 없음 → MySQL 8.4.0 커뮤니티 서버 바이너리를 직접 기동해 검증
+================================================================================
+
+## 1) H2 단위·통합 테스트  (2026-12-17 18:35 KST)
+
+$ export JAVA_HOME=/path/to/jdk-21
+$ ./gradlew --offline clean test
+BUILD SUCCESSFUL in 52s
+7 actionable tasks: 7 executed
+
+--- 테스트 클래스별 결과 (build/test-results/test/*.xml) ---
+com.atlas.shop.ReviewFlowTest               tests=9  failures=0 errors=0 skipped=0
+com.atlas.shop.OrderPaymentFlowTest         tests=8  failures=0 errors=0 skipped=0
+com.atlas.shop.AnalyticsFlowTest            tests=6  failures=0 errors=0 skipped=0
+com.atlas.shop.OpsBasicsTest                tests=4  failures=0 errors=0 skipped=0
+com.atlas.shop.ShopPageFlowTest             tests=2  failures=0 errors=0 skipped=0
+com.atlas.shop.ReviewPageTemplateTest       tests=2  failures=0 errors=0 skipped=0
+com.atlas.shop.AuthProductApiTest           tests=2  failures=0 errors=0 skipped=0
+com.atlas.shop.AtlasShopApplicationTests    tests=1  failures=0 errors=0 skipped=0
+--------------------------------------------------------------------------------
+합계                                         tests=34 failures=0 errors=0 skipped=0
+
+## 2) 실제 MySQL 8.4.0 에 붙인 통합 테스트  (2026-12-17 18:40 KST)
+
+$ mysqld --version
+mysqld  Ver 8.4.0 for Linux on x86_64 (MySQL Community Server - GPL)
+
+$ mysqld --initialize-insecure --datadir=<tmp> --port=3307 \
+         --init-file=<init.sql>          # atlas_shop DB + atlas 계정 생성
+$ mysqladmin --socket=<sock> -uroot ping
+mysqld is alive
+
+$ SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3307/atlas_shop?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=utf8' \
+  SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver \
+  SPRING_DATASOURCE_USERNAME=atlas SPRING_DATASOURCE_PASSWORD=atlas \
+  ./gradlew --offline clean test
+BUILD SUCCESSFUL in 41s
+7 actionable tasks: 7 executed
+
+--- JUnit XML 합계 ---
+합계 tests=34 failures=0 errors=0
+
+## 3) 결론
+
+- 이 저장소의 테스트 스위트는 34개이고, H2 와 실제 MySQL 8.4.0 에서 동일하게 34/34 통과했습니다.
+- 따라서 이전 문서에 남아 있던 "테스트 30개/30 PASSED" 는 OpsBasicsTest 4개가 추가되기 전
+  (docs/marketplace-baseline-test.log, 2026-12-16)의 수치입니다. 현재 기준값은 34입니다.
+
+## 4) 이 로그가 검증하지 않는 것
+
+- docker build / 컨테이너 실행 (작업 환경에 docker 바이너리 없음) → CI 의 docker-build 잡에서 검증
+- GitHub Actions 실행 결과 → 워크플로 파일은 있으나 저장소 푸시 후에 실행됨
+- 클라우드 실제 배포 URL / 업타임 모니터 → 사용자 호스팅 계정 준비 후

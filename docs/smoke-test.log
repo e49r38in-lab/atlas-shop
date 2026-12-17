@@ -1,0 +1,37 @@
+=== atlas-shop 실제 실행 스모크 테스트 (2026-12-16 20:42:50 KST) ===
+JAR: build/libs/atlas-shop-0.0.1-SNAPSHOT.jar / port 18080
+
+[1] GET /products -> HTTP 200 (contains '무선 이어폰': 1)
+[2] POST /api/auth/login (buyer@atlas.shop)
+{"id":2,"email":"buyer@atlas.shop","name":"김구매","role":"MEMBER"}
+HTTP 200
+[3] GET /api/products
+[{"productId":1,"name":"무선 이어폰","price":59000,"description":"노이즈 캔슬링 무선 이어폰 (데모 상품)","category":"전자","stock":19,"imageUrl":null,"createdAt":"2026-12-16T20:42:50.476704","updatedAt":"2026-12-16T20:42:50.649464"},{"productId":2,"name":"기계식 키보드","price":89000,"description":"적축 기계식 키보드 (데모 상품)","category":"전자","stock":15,"imageUrl":null,"createdAt":"2026-12-16T20:42:50.478188","updatedAt":"2026-12-16T20:42:50.478201"},{"productId":3,"name":"스테인리스 텀블러","price":24000,"description":"500ml 진공 단열 텀블러 (데모 상품)","category":"생활","stock":30,"imageUrl":null,"createdAt":"2026-12-16T20:42:50.479086","updatedAt":"2026-12-16T20:42:50.479097"},{"productId":4,"name":"데님 토트백","price":39000,"description":"데일리 데님 토트백 (데모 상품)","category":"잡화","stock":12,"imageUrl":null,"createdAt":"2026-12-16T20:42:50.479925","updatedAt":"2026-12-16T20:42:50.479937"}]
+HTTP 200
+[4] POST /api/cart/items (productId=2, quantity=1)
+{"items":[{"cartItemId":2,"productId":2,"productName":"기계식 키보드","unitPrice":89000,"quantity":1,"lineAmount":89000,"stock":15}],"totalAmount":89000,"itemCount":1}
+HTTP 200
+[5] POST /api/orders (Idempotency-Key: smoke-1, 클라이언트 amount:1 조작 시도)
+{"orderId":2,"orderNo":"ORD-20261216204251-529215C0","memberId":2,"memberName":"김구매","status":"PENDING_PAYMENT","totalAmount":89000,"paymentKey":null,"idempotencyKey":"smoke-1","createdAt":"2026-12-16T20:42:51.290397","paidAt":null,"items":[{"orderItemId":2,"productId":2,"productName":"기계식 키보드","unitPrice":89000,"quantity":1,"lineAmount":89000}],"history":[{"historyId":3,"fromStatus":null,"toStatus":"PENDING_PAYMENT","reason":"주문 생성(장바구니 -> 주문, 서버 금액 계산)","changedAt":"2026-12-16T20:42:51.292195"}]}
+-> orderId=2, server totalAmount=89000
+[6] POST /api/payments/confirm (변조 금액 1원)
+{"code":"PAYMENT_AMOUNT_MISMATCH","message":"결제 금액 검증 실패: 요청 1원 / 주문 금액 89000원"}
+HTTP 400
+[7] GET /api/orders/2 (실패 후 상태/이력)
+{"orderId":2,"orderNo":"ORD-20261216204251-529215C0","memberId":2,"memberName":"김구매","status":"PAYMENT_FAILED","totalAmount":89000,"paymentKey":null,"idempotencyKey":"smoke-1","createdAt":"2026-12-16T20:42:51.290397","paidAt":null,"items":[{"orderItemId":2,"productId":2,"productName":"기계식 키보드","unitPrice":89000,"quantity":1,"lineAmount":89000}],"history":[{"historyId":3,"fromStatus":null,"toStatus":"PENDING_PAYMENT","reason":"주문 생성(장바구니 -> 주문, 서버 금액 계산)","changedAt":"2026-12-16T20:42:51.292195"},{"historyId":4,"fromStatus":"PENDING_PAYMENT","toStatus":"PAYMENT_FAILED","reason":"결제 금액 검증 실패: 요청 1원 / 주문 금액 89000원","changedAt":"2026-12-16T20:42:51.372152"}]}
+[8] POST /api/payments/confirm (정상 금액 89000)
+{"order":{"orderId":2,"orderNo":"ORD-20261216204251-529215C0","memberId":2,"memberName":"김구매","status":"PAID","totalAmount":89000,"paymentKey":"smoke_ok_key_2","idempotencyKey":"smoke-1","createdAt":"2026-12-16T20:42:51.290397","paidAt":"2026-12-16T20:42:51.413680291","items":[{"orderItemId":2,"productId":2,"productName":"기계식 키보드","unitPrice":89000,"quantity":1,"lineAmount":89000}],"history":[{"historyId":3,"fromStatus":null,"toStatus":"PENDING_PAYMENT","reason":"주문 생성(장바구니 -> 주문, 서버 금액 계산)","changedAt":"2026-12-16T20:42:51.292195"},{"historyId":4,"fromStatus":"PENDING_PAYMENT","toStatus":"PAYMENT_FAILED","reason":"결제 금액 검증 실패: 요청 1원 / 주문 금액 89000원","changedAt":"2026-12-16T20:42:51.372152"},{"historyId":5,"fromStatus":"PAYMENT_FAILED","toStatus":"PAID","reason":"결제 승인 완료 (MOCK, paymentKey=smoke_ok_key_2)","changedAt":"2026-12-16T20:42:51.41474"}]},"payment":{"paymentId":3,"orderId":2,"paymentKey":"smoke_ok_key_2","provider":"MOCK","method":"CARD","amount":89000,"status":"APPROVED","createdAt":"2026-12-16T20:42:51.413902","approvedAt":"2026-12-16T20:42:51.413680291"},"idempotentReplay":false}
+HTTP 200
+[9] 같은 paymentKey 재전송 (멱등 확인)
+{"order":{"orderId":2,"orderNo":"ORD-20261216204251-529215C0","memberId":2,"memberName":"김구매","status":"PAID","totalAmount":89000,"paymentKey":"smoke_ok_key_2","idempotencyKey":"smoke-1","createdAt":"2026-12-16T20:42:51.290397","paidAt":"2026-12-16T20:42:51.41368","items":[{"orderItemId":2,"productI
+... idempotentReplay true? True
+[10] POST /api/products/2/reviews (구매확정 회원 리뷰 작성)
+{"reviewId":1,"productId":2,"productName":"기계식 키보드","memberId":2,"writerName":"김구매","rating":5,"content":"실제 서버 스모크 테스트 리뷰입니다","photoFilename":null,"photoRealname":null,"isBest":false,"buyerVerified":true,"viewCount":0,"likeCount":0,"reported":false,"hidden":false,"createdAt":"2026-12-16T20:42:51.473949","updatedAt":"2026-12-16T20:42:51.473978"}
+HTTP 201
+[11] GET /api/products/2/reviews
+{"productId":2,"productName":"기계식 키보드","page":1,"pageSize":10,"totalCount":1,"totalPages":1,"keyword":null,"sort":"recent","averageRating":5.0,"visibleReviewCount":1,"bestList":[],"reviewList":[{"reviewId":1,"productId":2,"productName":"기계식 키보드","memberId":2,"writerName":"김구매","rating":5,"content":"실제 서버 스모크 테스트 리뷰입니다","photoFilename":null,"photoRealname":null,"isBest":false,"buyerVerified":true,"viewCount":0,"likeCount":0,"reported":false,"hidden":false,"createdAt":"2026-12-16T20:42:51.473949","updatedAt":"2026-12-16T20:42:51.473978"}]}
+HTTP 200
+[12] GET /products/2/reviews (Thymeleaf 화면) -> HTTP 200 (contains review: 1)
+[13] 비구매 회원(admin) 리뷰 작성 시도 -> 403 확인
+{"code":"REVIEW_BUYER_ONLY","message":"해당 상품을 결제완료(구매)한 회원만 리뷰를 작성할 수 있습니다."}
+HTTP 403

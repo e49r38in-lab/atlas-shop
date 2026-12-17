@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${formMode == 'edit'} ? '리뷰 수정 · atlas-shop' : '리뷰 작성 · atlas-shop'">리뷰 작성</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container">
+  <p class="small muted">
+    <a th:href="@{/products/{id}(id=${product.productId()})}" th:text="${product.name()}">상품</a> /
+    <a th:href="@{/products/{id}/reviews(id=${product.productId()})}">리뷰 목록</a> /
+    <span th:text="${formMode == 'edit'} ? '수정' : '작성'">작성</span>
+  </p>
+
+  <div class="card">
+    <h1 th:text="${formMode == 'edit'} ? '리뷰 수정' : '리뷰 작성'">리뷰 작성</h1>
+    <p class="muted small">
+      <strong th:text="${product.name()}">상품</strong> ·
+      <!-- 공지사항의 제목/내용/첨부파일 대신 리뷰는 별점/내용/사진 메타데이터를 받는다 -->
+      결제완료한 구매자만 상품당 1건 작성할 수 있습니다.
+    </p>
+
+    <form th:action="@{${actionUrl}}" method="post">
+      <label for="rating">별점 (1~5)</label>
+      <select id="rating" name="rating" required>
+        <option value="5" th:selected="${review != null and review.rating() == 5}">★★★★★ (5점)</option>
+        <option value="4" th:selected="${review != null and review.rating() == 4}">★★★★☆ (4점)</option>
+        <option value="3" th:selected="${review != null and review.rating() == 3}">★★★☆☆ (3점)</option>
+        <option value="2" th:selected="${review != null and review.rating() == 2}">★★☆☆☆ (2점)</option>
+        <option value="1" th:selected="${review != null and review.rating() == 1}">★☆☆☆☆ (1점)</option>
+      </select>
+
+      <label for="content">리뷰 내용 (최대 1000자)</label>
+      <textarea id="content" name="content" maxlength="1000" required
+                th:text="${review != null ? review.content() : ''}">리뷰 내용</textarea>
+
+      <label for="photoFilename">사진 파일명(선택, 메타데이터만 저장)</label>
+      <input id="photoFilename" type="text" name="photoFilename" maxlength="255"
+             th:value="${review != null ? review.photoFilename() : ''}" placeholder="예: review-1.jpg">
+
+      <label for="photoRealname">사진 원본 파일명(선택)</label>
+      <input id="photoRealname" type="text" name="photoRealname" maxlength="255"
+             th:value="${review != null ? review.photoRealname() : ''}" placeholder="예: 내_리뷰_사진.jpg">
+
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-primary" type="submit" th:text="${formMode == 'edit'} ? '수정 저장' : '리뷰 등록'">등록</button>
+        <a class="btn" th:href="@{/products/{id}/reviews(id=${product.productId()})}">취소</a>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-16T20:42:44.894+09:00  INFO 144 --- [atlas-shop] [           main] com.atlas.shop.AtlasShopApplication      : Starting AtlasShopApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 144 (/workspace/atlas-shop/build/libs/atlas-shop-0.0.1-SNAPSHOT.jar started by ? in /workspace/atlas-shop)
+2026-12-16T20:42:44.897+09:00  INFO 144 --- [atlas-shop] [           main] com.atlas.shop.AtlasShopApplication      : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T20:42:45.617+09:00  INFO 144 --- [atlas-shop] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-16T20:42:45.692+09:00  INFO 144 --- [atlas-shop] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 64 ms. Found 8 JPA repository interfaces.
+2026-12-16T20:42:46.188+09:00  INFO 144 --- [atlas-shop] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18080 (http)
+2026-12-16T20:42:46.206+09:00  INFO 144 --- [atlas-shop] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-16T20:42:46.206+09:00  INFO 144 --- [atlas-shop] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-16T20:42:46.235+09:00  INFO 144 --- [atlas-shop] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1275 ms
+2026-12-16T20:42:46.410+09:00  INFO 144 --- [atlas-shop] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-16T20:42:46.515+09:00  INFO 144 --- [atlas-shop] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-16T20:42:47.026+09:00  INFO 144 --- [atlas-shop] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-16T20:42:47.060+09:00  INFO 144 --- [atlas-shop] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-16T20:42:47.261+09:00  INFO 144 --- [atlas-shop] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:atlasshop user=SA
+2026-12-16T20:42:47.263+09:00  INFO 144 --- [atlas-shop] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-16T20:42:47.340+09:00  INFO 144 --- [atlas-shop] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:atlasshop]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: ATLASSHOP/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-16T20:42:48.308+09:00  INFO 144 --- [atlas-shop] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-16T20:42:48.368+09:00  INFO 144 --- [atlas-shop] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-16T20:42:48.456+09:00  INFO 144 --- [atlas-shop] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-16T20:42:50.151+09:00  INFO 144 --- [atlas-shop] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
+2026-12-16T20:42:50.181+09:00  INFO 144 --- [atlas-shop] [           main] com.atlas.shop.AtlasShopApplication      : Started AtlasShopApplication in 5.776 seconds (process running for 6.726)
+2026-12-16T20:42:50.472+09:00  INFO 144 --- [atlas-shop] [           main] com.atlas.shop.config.DataSeeder         : [seed] members created: admin@atlas.shop / buyer@atlas.shop
+2026-12-16T20:42:50.480+09:00  INFO 144 --- [atlas-shop] [           main] com.atlas.shop.config.DataSeeder         : [seed] products created: 4 items
+2026-12-16T20:42:50.630+09:00  INFO 144 --- [atlas-shop] [io-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-16T20:42:50.630+09:00  INFO 144 --- [atlas-shop] [io-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-16T20:42:50.632+09:00  INFO 144 --- [atlas-shop] [io-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-16T20:42:50.663+09:00  INFO 144 --- [atlas-shop] [           main] com.atlas.shop.config.DataSeeder         : [seed] buyer@atlas.shop paid order created for product '무선 이어폰'
+2026-12-16T20:42:51.667+09:00  INFO 144 --- [atlas-shop] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-16T20:42:52.174+09:00  INFO 144 --- [atlas-shop] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-16T20:42:52.177+09:00  INFO 144 --- [atlas-shop] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-16T20:42:52.179+09:00  INFO 144 --- [atlas-shop] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-16T20:42:52.180+09:00  INFO 144 --- [atlas-shop] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

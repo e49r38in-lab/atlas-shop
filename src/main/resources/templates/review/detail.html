@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>리뷰 상세 · atlas-shop</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container">
+  <p class="small muted">
+    <a th:href="@{/products}">상품 목록</a> /
+    <a th:href="@{/products/{id}(id=${product.productId()})}" th:text="${product.name()}">상품</a> /
+    <a th:href="@{/products/{id}/reviews(id=${product.productId()})}">리뷰 목록</a> / 상세
+  </p>
+
+  <article class="card">
+    <div class="review-head">
+      <div>
+        <h1 style="margin:0 0 4px" th:text="${product.name()} + ' 리뷰'">리뷰 제목</h1>
+        <p class="small muted" style="margin:0">
+          <strong th:text="${review.writerName()}">작성자</strong>
+          <span class="badge badge-green" th:if="${review.buyerVerified()}">구매확정</span>
+          <span class="badge badge-warn" th:if="${review.isBest()}">베스트</span>
+          <span class="badge badge-gray" th:if="${review.reported()}">신고됨</span>
+          <span class="badge badge-gray" th:if="${review.hidden()}">숨김</span>
+        </p>
+      </div>
+      <span class="stars" style="font-size:20px"
+            th:text="${#strings.repeat('★', review.rating()) + #strings.repeat('☆', 5 - review.rating())}">★★★★★</span>
+    </div>
+
+    <p class="review-content" style="font-size:16px" th:text="${review.content()}">리뷰 내용</p>
+
+    <div class="meta-row small muted">
+      <span th:text="'작성 ' + ${@fmt.dt(review.createdAt())} + ' · 수정 ' + ${@fmt.dt(review.updatedAt())} + ' · 조회 ' + ${review.viewCount()} + ' · 도움돼요 ' + ${review.likeCount()}">일시</span>
+      <form th:action="@{/reviews/{id}/like(id=${review.reviewId()})}" method="post" class="inline-form">
+        <button class="btn btn-sm" type="submit">👍 도움돼요</button>
+      </form>
+    </div>
+
+    <div class="btn-row" style="margin-top:16px">
+      <a class="btn" th:if="${owner or admin}" th:href="@{/reviews/{id}/edit(id=${review.reviewId()})}">수정</a>
+      <form th:if="${owner or admin}" th:action="@{/reviews/{id}/delete(id=${review.reviewId()})}" method="post" class="inline-form">
+        <button class="btn btn-danger" type="submit">삭제</button>
+      </form>
+      <form th:if="${loginMemberId != null and !owner}" th:action="@{/reviews/{id}/report(id=${review.reviewId()})}" method="post" class="inline-form">
+        <button class="btn btn-danger" type="submit">신고(스팸 처리)</button>
+      </form>
+      <a class="btn" th:href="@{/products/{id}/reviews(id=${product.productId()})}">목록으로</a>
+    </div>
+  </article>
+
+  <p class="small muted">※ 신고된 리뷰는 공개 목록과 상세에서 즉시 제외됩니다(관리자가 복구 가능).</p>
+</main>
+</body>
+</html>

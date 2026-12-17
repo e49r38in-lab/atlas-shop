@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주문 내역 · atlas-shop</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/header :: nav}"></div>
+
+<main class="container">
+  <h1>주문 내역</h1>
+  <p class="muted small">모든 상태 변화(PENDING_PAYMENT → PAYMENT_FAILED / PAID / CANCELLED)는 order_status_history에 남습니다.</p>
+
+  <div th:if="${#lists.isEmpty(orders)}" class="empty">
+    <p>아직 주문 내역이 없습니다.</p>
+    <a class="btn btn-primary" th:href="@{/products}">상품 보러 가기</a>
+  </div>
+
+  <div class="card" th:each="o : ${orders}">
+    <div class="meta-row">
+      <div>
+        <strong th:text="${o.orderNo()}">ORD-...</strong>
+        <span class="badge" th:classappend="${o.status() == 'PAID'} ? 'badge-green' : (${o.status() == 'CANCELLED' || o.status() == 'PAYMENT_FAILED'} ? 'badge-gray' : 'badge-warn')" th:text="${o.status()}">상태</span>
+      </div>
+      <strong th:text="${@fmt.won(o.totalAmount())}">0원</strong>
+    </div>
+    <p class="small muted" style="margin:6px 0" th:text="'주문 ' + ${@fmt.dt(o.createdAt())} + (${o.paidAt() != null} ? ' · 결제 ' + ${@fmt.dt(o.paidAt())} : '')">일시</p>
+    <ul class="detail-list small">
+      <li th:each="item : ${o.items()}" th:text="${item.productName()} + ' × ' + ${item.quantity()} + ' (' + ${@fmt.won(item.lineAmount())} + ')'">상품</li>
+    </ul>
+    <div class="btn-row">
+      <a class="btn btn-sm" th:if="${o.status() == 'PAID'}" th:href="@{/orders/{id}/complete(id=${o.orderId()})}">완료 화면</a>
+      <form th:if="${o.status() == 'PENDING_PAYMENT' or o.status() == 'PAYMENT_FAILED'}" th:action="@{/orders/{id}/cancel(id=${o.orderId()})}" method="post" class="inline-form">
+        <button class="btn btn-sm btn-danger" type="submit">주문 취소</button>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>
